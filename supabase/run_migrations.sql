@@ -1,0 +1,17 @@
+-- run_migrations.sql
+-- Run this in Supabase SQL Editor to set up the entire schema.
+-- Execute each migration file in order, or paste this combined file.
+--
+-- Order:
+--   001_enums.sql          → Enum types
+--   002_core_tables.sql    → tenants, users, agents, customers + pgvector
+--   003_conversations.sql  → conversations, messages
+--   004_tickets.sql        → tickets
+--   005_knowledge_base.sql → knowledge_documents, knowledge_chunks (vector)
+--   006_supporting.sql     → audit_logs, api_keys, ai_decision_logs
+--   007_rls_policies.sql   → Row Level Security on all tables
+--   008_functions.sql      → updated_at trigger, match_knowledge_chunks()
+--   009_seed_data.sql      → Demo tenant, users, sample data
+
+-- To run: Copy each migration file into Supabase SQL Editor and execute in order.
+-- Or use supabase CLI: supabase db push

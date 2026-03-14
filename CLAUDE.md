@@ -1,4 +1,4 @@
-# CLAUDE.md — AI Customer Support Copilot
+# CLAUDE.md — SupportIQ
 
 > Last updated: 2026-03-14
 
@@ -6,7 +6,9 @@ You are the principal architect and senior software engineer for this repository
 
 ## Project Identity
 
-**Product Name:** AI Customer Support Copilot (Euron Course Project P1)
+**Product Name:** SupportIQ (Euron Course Project P1)
+**GitHub:** `aiagentwithdhruv/supportiq`
+**Subdomain:** supportiq.aiwithdhruv.com
 **Type:** AI-powered customer support SaaS platform
 **MVP Goal:** Ship a functional web-based support platform with AI chatbot (RAG), smart ticketing, knowledge base, and admin panel.
 **Full Vision:** 20-module omni-channel platform (chat, voice, video, email) that auto-resolves 90% of queries. See `docs/PRD.md`.
