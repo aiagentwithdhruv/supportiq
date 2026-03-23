@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 
-type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
+type TicketStatus = 'open' | 'pending' | 'resolved' | 'closed';
 type AgentStatus = 'online' | 'busy' | 'offline';
 type Priority = 'low' | 'medium' | 'high' | 'urgent';
 
@@ -13,7 +13,7 @@ interface BadgeProps {
 
 const STATUS_STYLES: Record<TicketStatus | AgentStatus, string> = {
   open: 'bg-brand/10 text-brand',
-  in_progress: 'bg-warning/10 text-warning',
+  pending: 'bg-warning/10 text-warning',
   resolved: 'bg-success/10 text-success',
   closed: 'bg-border text-text-muted',
   online: 'bg-success/10 text-success',
@@ -23,7 +23,7 @@ const STATUS_STYLES: Record<TicketStatus | AgentStatus, string> = {
 
 const STATUS_LABELS: Record<TicketStatus | AgentStatus, string> = {
   open: 'Open',
-  in_progress: 'In Progress',
+  pending: 'Pending',
   resolved: 'Resolved',
   closed: 'Closed',
   online: 'Online',

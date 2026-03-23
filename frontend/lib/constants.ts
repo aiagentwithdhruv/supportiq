@@ -1,6 +1,6 @@
 import type { TicketStatus, Priority, AgentStatus } from '@/components/ui/badge';
 
-export const TICKET_STATUSES: TicketStatus[] = ['open', 'in_progress', 'resolved', 'closed'];
+export const TICKET_STATUSES: TicketStatus[] = ['open', 'pending', 'resolved', 'closed'];
 
 export const TICKET_PRIORITIES: Priority[] = ['low', 'medium', 'high', 'urgent'];
 

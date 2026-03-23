@@ -5,8 +5,7 @@ from pydantic import BaseModel
 
 class TicketStatus(str, Enum):
     OPEN = "open"
-    IN_PROGRESS = "in_progress"
-    WAITING = "waiting"
+    PENDING = "pending"
     RESOLVED = "resolved"
     CLOSED = "closed"
 
@@ -20,7 +19,7 @@ class TicketPriority(str, Enum):
 
 class TicketCreate(BaseModel):
     subject: str
-    description: str
+    description: str = ""
     priority: TicketPriority = TicketPriority.MEDIUM
     customer_email: str | None = None
     conversation_id: str | None = None
@@ -38,7 +37,7 @@ class TicketUpdate(BaseModel):
 class TicketResponse(BaseModel):
     id: str
     subject: str
-    description: str
+    summary: str | None = None
     status: TicketStatus
     priority: TicketPriority
     assigned_agent_id: str | None = None

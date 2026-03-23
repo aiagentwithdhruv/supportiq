@@ -22,8 +22,10 @@ export default function LoginPage() {
 
     try {
       const user = await login(email, password);
-      if (user.role === "admin" || user.role === "agent") {
+      if (user.role === "admin") {
         router.push("/dashboard");
+      } else if (user.role === "agent") {
+        router.push("/chat");
       } else {
         router.push("/chat");
       }

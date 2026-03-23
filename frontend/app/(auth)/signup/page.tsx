@@ -36,8 +36,10 @@ export default function SignupPage() {
 
     try {
       const user = await signup(email, password, name, role);
-      if (user.role === "admin" || user.role === "agent") {
+      if (user.role === "admin") {
         router.push("/dashboard");
+      } else if (user.role === "agent") {
+        router.push("/chat");
       } else {
         router.push("/chat");
       }

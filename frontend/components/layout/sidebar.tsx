@@ -12,6 +12,7 @@ import {
   Users,
   Settings,
   LogOut,
+  Inbox,
 } from 'lucide-react';
 
 interface NavItem {
@@ -20,21 +21,39 @@ interface NavItem {
   icon: React.ElementType;
 }
 
-const USER_NAV: NavItem[] = [
+// ---- Customer nav: just chat + own tickets + help ----
+const CUSTOMER_NAV: NavItem[] = [
   { label: 'Chat', href: '/chat', icon: MessageSquare },
-  { label: 'Tickets', href: '/tickets', icon: Ticket },
+  { label: 'My Tickets', href: '/tickets', icon: Ticket },
   { label: 'Help Center', href: '/help', icon: HelpCircle },
 ];
 
-const ADMIN_NAV: NavItem[] = [
+// ---- Agent nav: chat queue + assigned tickets + KB (read) ----
+const AGENT_NAV: NavItem[] = [
+  { label: 'Chat Queue', href: '/chat', icon: Inbox },
+  { label: 'My Tickets', href: '/tickets', icon: Ticket },
+  { label: 'Knowledge Base', href: '/knowledge', icon: BookOpen },
+  { label: 'Help Center', href: '/help', icon: HelpCircle },
+];
+
+// ---- Admin nav: full control ----
+const ADMIN_MANAGE_NAV: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: BarChart3 },
   { label: 'Knowledge Base', href: '/knowledge', icon: BookOpen },
   { label: 'Agents', href: '/agents', icon: Users },
+  { label: 'All Tickets', href: '/tickets', icon: Ticket },
   { label: 'Settings', href: '/settings', icon: Settings },
 ];
 
+const ADMIN_SUPPORT_NAV: NavItem[] = [
+  { label: 'Chat', href: '/chat', icon: MessageSquare },
+  { label: 'Help Center', href: '/help', icon: HelpCircle },
+];
+
+export type SidebarVariant = 'customer' | 'agent' | 'admin';
+
 interface SidebarProps {
-  variant: 'user' | 'admin';
+  variant: SidebarVariant;
 }
 
 function NavSection({ label, items, pathname }: { label: string; items: NavItem[]; pathname: string }) {
@@ -46,7 +65,6 @@ function NavSection({ label, items, pathname }: { label: string; items: NavItem[
       {items.map((item) => {
         const Icon = item.icon;
         const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-
         return (
           <Link
             key={item.href}
@@ -67,6 +85,38 @@ function NavSection({ label, items, pathname }: { label: string; items: NavItem[
   );
 }
 
+function NavList({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  return (
+    <>
+      {items.map((item) => {
+        const Icon = item.icon;
+        const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={clsx(
+              'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-100',
+              isActive
+                ? 'bg-brand/10 text-brand'
+                : 'text-text-muted hover:text-text-primary hover:bg-bg'
+            )}
+          >
+            <Icon size={18} strokeWidth={isActive ? 2 : 1.75} />
+            {item.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+const VARIANT_LABELS: Record<SidebarVariant, string> = {
+  customer: 'Customer',
+  agent: 'Support Agent',
+  admin: 'Admin',
+};
+
 export function Sidebar({ variant }: SidebarProps) {
   const pathname = usePathname();
 
@@ -78,39 +128,32 @@ export function Sidebar({ variant }: SidebarProps) {
           <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center flex-shrink-0">
             <span className="text-white text-xs font-bold">AI</span>
           </div>
-          <span className="text-sm font-semibold text-text-primary leading-tight">
-            Support Copilot
-          </span>
+          <div className="leading-tight">
+            <span className="text-sm font-semibold text-text-primary block">
+              SupportIQ
+            </span>
+            <span className="text-[10px] text-text-muted font-medium">
+              {VARIANT_LABELS[variant]}
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {variant === 'admin' ? (
+        {variant === 'admin' && (
           <>
-            <NavSection label="Admin" items={ADMIN_NAV} pathname={pathname} />
-            <NavSection label="Support" items={USER_NAV} pathname={pathname} />
+            <NavSection label="Manage" items={ADMIN_MANAGE_NAV} pathname={pathname} />
+            <NavSection label="Support" items={ADMIN_SUPPORT_NAV} pathname={pathname} />
           </>
-        ) : (
-          USER_NAV.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={clsx(
-                  'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-100',
-                  isActive
-                    ? 'bg-brand/10 text-brand'
-                    : 'text-text-muted hover:text-text-primary hover:bg-bg'
-                )}
-              >
-                <Icon size={18} strokeWidth={isActive ? 2 : 1.75} />
-                {item.label}
-              </Link>
-            );
-          })
+        )}
+
+        {variant === 'agent' && (
+          <NavList items={AGENT_NAV} pathname={pathname} />
+        )}
+
+        {variant === 'customer' && (
+          <NavList items={CUSTOMER_NAV} pathname={pathname} />
         )}
       </nav>
 

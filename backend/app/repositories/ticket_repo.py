@@ -30,8 +30,8 @@ class TicketRepository(BaseRepository):
         return await self.list_with_pagination(filters=filters, page=page, page_size=page_size)
 
     async def get_by_conversation(self, conversation_id: str) -> dict | None:
-        result = self.table.select("*").eq("conversation_id", conversation_id).maybe_single().execute()
-        return result.data
+        result = self.table.select("*").eq("conversation_id", conversation_id).limit(1).execute()
+        return result.data[0] if result.data else None
 
     async def count_by_status(self, tenant_id: str) -> dict:
         """Get ticket counts grouped by status for a tenant."""

@@ -63,8 +63,9 @@ export function ChatView() {
         const convId = res.data.id;
         setConversationId(convId);
 
-        // Connect WebSocket
-        ws = new WebSocket(`${WS_BASE}/chat/ws/${convId}`);
+        // Connect WebSocket with auth token
+        const token = authService.getToken() || '';
+        ws = new WebSocket(`${WS_BASE}/chat/ws/${convId}?token=${encodeURIComponent(token)}`);
         wsRef.current = ws;
 
         ws.onopen = () => {

@@ -1,4 +1,6 @@
+import base64
 import logging
+import tempfile
 import time
 
 from openai import AsyncOpenAI
@@ -144,6 +146,72 @@ class LLMClient:
 
         response = await client.embeddings.create(**kwargs)
         return response.data[0].embedding
+
+    async def describe_image(
+        self,
+        image_bytes: bytes,
+        filename: str,
+        provider: str | None = None,
+    ) -> str:
+        """Use GPT-4o-mini vision to generate a text description of an image."""
+        client = self._get_client(provider)
+        if not client:
+            logger.warning("No LLM client available for vision")
+            return ""
+
+        b64 = base64.b64encode(image_bytes).decode("utf-8")
+        ext = filename.rsplit(".", 1)[-1].lower()
+        mime = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif"}.get(ext, "image/png")
+
+        response = await client.chat.completions.create(
+            model=self._defaults["chat"],
+            messages=[
+                {
+                    "role": "system",
+                    "content": "Describe this image in detail: what is shown, objects, text, colors, layout, and any notable elements. Be thorough but concise.",
+                },
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+                        {"type": "text", "text": f"Describe this image ({filename}) in detail."},
+                    ],
+                },
+            ],
+            max_tokens=512,
+            temperature=0.2,
+        )
+        description = response.choices[0].message.content or ""
+        logger.info(f"Vision described image '{filename}': {len(description)} chars")
+        return f"[Image: {filename}] {description}"
+
+    async def transcribe_audio(
+        self,
+        audio_bytes: bytes,
+        filename: str,
+        provider: str | None = None,
+    ) -> str:
+        """Transcribe audio using Whisper via the configured provider."""
+        client = self._get_client(provider)
+        if not client:
+            logger.warning("No LLM client available for transcription")
+            return ""
+
+        ext = filename.rsplit(".", 1)[-1].lower()
+        suffix = f".{ext}" if ext in ("mp3", "wav", "m4a", "webm", "ogg") else ".mp3"
+
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
+            tmp.write(audio_bytes)
+            tmp.flush()
+            with open(tmp.name, "rb") as f:
+                response = await client.audio.transcriptions.create(
+                    model="whisper-1",
+                    file=f,
+                )
+
+        transcript = response.text or ""
+        logger.info(f"Whisper transcribed '{filename}': {len(transcript)} chars")
+        return f"[Audio: {filename}] {transcript}"
 
     async def chat_completion_stream(
         self,

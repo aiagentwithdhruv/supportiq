@@ -39,5 +39,8 @@ npm-debug.log*
 # Claude Code
 .claude/worktrees/
 
+# Content (local only — never push)
+.content
+
 # Supabase local
 supabase/.temp/

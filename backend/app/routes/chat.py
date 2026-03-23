@@ -3,9 +3,10 @@ import logging
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
+from app.core.config import get_settings
 from app.integrations.supabase_client import get_supabase_client
 from app.repositories.conversation_repo import ConversationRepository
 from app.repositories.message_repo import MessageRepository
@@ -84,8 +85,22 @@ async def create_conversation(body: CreateConversationRequest) -> BaseResponse:
 
 
 @router.websocket("/ws/{conversation_id}")
-async def websocket_chat(websocket: WebSocket, conversation_id: str) -> None:
-    """WebSocket endpoint for real-time chat with AI."""
+async def websocket_chat(websocket: WebSocket, conversation_id: str, token: str = Query(default="")) -> None:
+    """WebSocket endpoint for real-time chat with AI.
+    Auth via query param: ws://host/api/v1/chat/ws/{id}?token=JWT
+    """
+    settings = get_settings()
+    if settings.JWT_SECRET and token:
+        try:
+            from jose import jwt as jose_jwt
+            jose_jwt.decode(token, settings.JWT_SECRET, algorithms=["HS256"], audience="authenticated")
+        except Exception:
+            await websocket.close(code=4001, reason="Invalid token")
+            return
+    elif settings.JWT_SECRET and not token:
+        await websocket.close(code=4001, reason="Token required")
+        return
+
     await websocket.accept()
     logger.info(f"WebSocket connected: conversation={conversation_id}")
 
